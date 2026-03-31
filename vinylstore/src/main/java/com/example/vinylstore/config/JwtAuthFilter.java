@@ -1,4 +1,3 @@
-
 package com.example.vinylstore.config;
 
 import com.example.vinylstore.security.CustomUserDetailsService;
@@ -6,10 +5,12 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.
+        UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.security.web.authentication.
+        WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -28,14 +29,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain)
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain)
             throws ServletException, IOException {
 
-        String authHeader = request.getHeader("Authorization");
-        String token = null;
+        final String authHeader = request.getHeader("Authorization");
+
         String username = null;
+        String token = null;
 
         // ✅ Extract token
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
@@ -43,16 +46,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             username = jwtUtil.extractUsername(token);
         }
 
-        // ✅ Validate & set authentication
+        // ✅ Authenticate user if token valid
         if (username != null &&
                 SecurityContextHolder.getContext().getAuthentication() == null) {
 
             UserDetails userDetails =
                     userDetailsService.loadUserByUsername(username);
 
-            // ⭐ FIX IS HERE
-            if (jwtUtil.validateToken(token,
-                    userDetails.getUsername())) {
+            if (jwtUtil.validateToken(token, userDetails.getUsername())) {
 
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
@@ -71,6 +72,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
         }
 
+        // ⭐⭐⭐ MOST IMPORTANT LINE ⭐⭐⭐
         filterChain.doFilter(request, response);
     }
 }
